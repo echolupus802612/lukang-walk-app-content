@@ -28,13 +28,23 @@ body{margin:0;background:radial-gradient(120% 70% at 50% 38%,var(--bg) 0%,var(--
   color:var(--ink);font:500 16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;
   -webkit-tap-highlight-color:transparent;user-select:none}
 .app{min-height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
-  padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+  padding:max(14px,env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom))}
+.view{display:flex;flex-direction:column;flex:1 1 auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+/* 次要功能收成右上角的圓形圖示 */
+.icons{display:flex;gap:10px;flex:none}
+.icon{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:0;display:grid;place-items:center}
+.icon svg,.minor svg,.tabs svg,.opts svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.icon svg{width:22px;height:22px;stroke-width:1.8}
+.icon[aria-pressed=false] .wave{display:none}
 .top b{font:700 20px/1.1 "LXGW WenKai TC",serif;color:var(--ink)}
 .mode{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
 .hint{margin-top:14px;font:400 17px/1.4 "LXGW WenKai TC",serif;text-align:center;color:var(--soft);min-height:24px}
-.stage{position:relative;flex:1 1 auto;min-height:300px;display:grid;place-items:center}
-.pet{position:relative;width:min(88vw,380px);aspect-ratio:400/330}
+/* 舞台跟著剩下的高度縮放，底部分頁不會蓋住下面的按鈕 */
+.stage{position:relative;flex:1 1 0;min-height:150px;display:grid;place-items:center;container-type:size}
+.pet{position:relative;width:min(88vw,380px,121cqh);aspect-ratio:400/330}
+.app:has(#bands:not([hidden])) .say:not(.on){display:none}
 .pet svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* 角色使用一張橫排精靈圖，JS 調整 background-position 來切換影格。腳底對齊地面環中心 (200,268)。 */
 .kid{position:absolute;left:11.25%;top:-8.8%;width:77.5%;height:93.94%;
@@ -42,12 +52,19 @@ body{margin:0;background:radial-gradient(120% 70% at 50% 38%,var(--bg) 0%,var(--
 .kid.flip{transform:scaleX(-1)}
 .dist{text-align:center;font-weight:700;font-size:clamp(40px,12vw,56px);line-height:1.05;letter-spacing:.5px}
 .dist small{font-size:18px;font-weight:500;margin-left:4px;color:var(--soft)}
+.dist.masked{font-size:26px}
+.dist.pressable{touch-action:pan-y;-webkit-touch-callout:none}
+.distanceHint{text-align:center;font-size:12px;color:var(--soft)}
 .sub{text-align:center;font-size:13px;color:var(--soft);min-height:20px;margin-top:2px}
 .say{margin:12px auto 0;max-width:360px;min-height:52px;text-align:center;font:400 18px/1.45 "LXGW WenKai TC",serif;
   padding:12px 16px;border-radius:16px;background:rgba(0,0,0,.16);opacity:0;transform:translateY(6px);transition:.35s}
 .say.on{opacity:1;transform:none}
-.bands{display:flex;gap:8px;justify-content:center;margin-top:14px}
-.bands button{flex:1;max-width:120px}
+/* 主頁的按鈕和選單同一套：米白（深色時深棕）圓角卡片，格子用細線分開 */
+.bands,.acts,.minor,.sim{display:flex;background:var(--card);color:var(--cardink);border-radius:16px;overflow:hidden}
+.bands{margin-top:14px;padding:4px;gap:4px}
+.bands button{flex:1;min-height:46px;background:none;border:0;border-radius:12px;color:var(--cardink);
+  font:400 17px/1 "LXGW WenKai TC",serif}
+.bands button.sel{background:#9a3a27;color:#fbf3e6}
 button{font:500 16px/1 "Noto Sans TC",sans-serif;color:var(--ink);background:rgba(0,0,0,.18);
   border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 14px;cursor:pointer}
 button.sel{background:var(--ink);color:var(--bg2);border-color:var(--ink)}
@@ -56,9 +73,63 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   background:var(--gold);color:#3a1a12;border:0;box-shadow:0 6px 0 var(--gold2)}
 .main:active{transform:translateY(3px);box-shadow:0 3px 0 var(--gold2)}
 .row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
-.sim{display:none;gap:8px;margin-top:10px}.sim.on{display:flex}.sim button{flex:1;font-size:15px}
+/* 走路中：換個地方｜收工 一張卡；帶我回去｜記一筆 再一張 */
+.acts{align-items:center;margin-top:14px}
+.minor{margin-top:10px}
+.minor:not(:has(button:not([hidden]))){display:none}
+.acts button,.minor button,.sim button{flex:1;min-height:52px;background:none;border:0;border-radius:0;color:var(--cardink);
+  display:flex;align-items:center;justify-content:center;gap:8px;font:400 17px/1 "LXGW WenKai TC",serif}
+.acts i{flex:none;width:1px;height:24px;background:currentColor;opacity:.15}
+.minor button:not([hidden])~button:not([hidden]),.sim button+button{border-inline-start:1px solid color-mix(in srgb,currentColor 15%,transparent)}
+.minor svg{width:18px;height:18px;stroke-width:1.8}
+/* 底部分頁：散步／散步筆記／選單 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;
+  padding:6px 0 max(8px,env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid rgba(251,243,230,.08)}
+.tabs button{flex:1;max-width:173px;background:none;border:0;border-radius:0;min-height:56px;color:rgba(251,243,230,.5);
+  font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs svg{width:26px;height:26px;stroke-width:1.7}
+/* 選單：紅磚底上的米白分組卡片 */
+.menu h2{font:700 26px "LXGW WenKai TC",serif;margin:6px 4px 14px}
+.menu .group{margin-bottom:18px}
+.menu h3{font:700 14px "LXGW WenKai TC",serif;color:var(--soft);margin:0 6px 6px;letter-spacing:1px}
+.rows{background:var(--card);color:var(--cardink);border-radius:16px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;background:none;border:0;border-radius:0;
+  color:var(--cardink);font:400 17px/1.3 "LXGW WenKai TC",serif;text-align:start;text-decoration:none}
+.mrow+.mrow{border-top:1px solid rgba(58,26,18,.1)}
+.mrow small{display:block;font:400 12px/1.4 "Noto Sans TC",sans-serif;color:inherit;opacity:.65;margin-top:2px}
+.mrow .v{margin-inline-start:auto;font:500 15px "Noto Sans TC",sans-serif;opacity:.8}
+.mrow .chev{margin-inline-start:auto;opacity:.45;font:400 18px system-ui}
+.mrow .v+.chev{margin-inline-start:6px}
+.switch{margin-inline-start:auto;flex:none;width:48px;height:28px;border-radius:14px;background:rgba(58,26,18,.18);position:relative}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mrow[aria-checked=true] .switch{background:#9a3a27}
+.mrow[aria-checked=true] .switch::after{left:23px}
+/* 分享面板：米白卡片從下往上 */
+.sheetv{position:fixed;inset:0;z-index:7;background:rgba(20,6,3,.55);display:none}
+.sheetv.on{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);color:var(--cardink);
+  border-radius:22px 22px 0 0;padding:10px 20px max(24px,env(safe-area-inset-bottom));animation:rise .3s ease}
+.grip{width:40px;height:5px;border-radius:3px;background:currentColor;opacity:.18;margin:0 auto 14px}
+.sheet h3{font:700 19px "LXGW WenKai TC",serif;margin:0 0 10px}
+.quote{background:rgba(58,26,18,.06);border-radius:12px;padding:10px 14px;font:400 16px/1.5 "LXGW WenKai TC",serif;margin:0 0 6px}
+.opts{list-style:none;padding:0;margin:0}
+.opts li+li{border-top:1px solid rgba(58,26,18,.1)}
+.opts button{width:100%;display:flex;align-items:center;gap:14px;background:none;border:0;border-radius:0;padding:8px 2px;min-height:58px;
+  color:var(--cardink);font-size:17px;text-align:start}
+.opts .ic{width:42px;height:42px;border-radius:50%;background:rgba(58,26,18,.07);display:grid;place-items:center;color:#9a3a27;flex:none;font:700 17px system-ui}
+.opts svg{width:21px;height:21px;stroke-width:1.8}
+.opts .note{margin-inline-start:auto;font-size:13px;opacity:.6}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:var(--cardink);color:var(--card);
+  padding:8px 16px;border-radius:999px;font-size:14px;white-space:nowrap;pointer-events:none}
+.sim{display:none;margin-top:10px}.sim.on{display:flex}.sim button{font-size:15px;white-space:nowrap;padding:0 4px}
 .foot{margin-top:12px;text-align:center;font-size:13px;color:var(--soft)}
 .foot a{color:var(--soft)}
+.footlinks{display:flex;justify-content:center;align-items:center;gap:10px}
+.footlinks button{min-height:44px;padding:4px 14px;font-size:14px}
+.navlinks{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.navlinks button{font-size:14px}
+.card .navlinks{margin-top:0}
 .credit{display:grid;place-items:center;align-self:center;min-height:44px;padding:0 10px;text-align:center;font-size:11px;color:var(--soft);opacity:.75}
 /* 地點卡 */
 .veil{position:fixed;inset:0;background:rgba(20,6,3,.55);display:none;place-items:center;
@@ -74,6 +145,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card p{font:400 17px/1.6 "LXGW WenKai TC",serif;text-align:start;margin:16px 0 4px}
 .card button{width:100%;margin-top:16px;background:#9a3a27;color:#fbf3e6;border:0}
 .card button.snap{background:none;color:#9a3a27;border:2px solid #9a3a27;margin-top:12px}
+.card button.report{background:transparent;color:var(--cardink);font-size:14px;text-decoration:underline;margin-top:4px}
 /* 分享透卡預覽 */
 #sharev{z-index:6}
 .share img{display:block;width:100%;max-height:62dvh;object-fit:contain;margin:0 auto}
@@ -88,7 +160,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </head>
 <body>
 <div class="app">
-  <div class="top"><b>散步吧</b><span class="mode" id="mode">尚未出發</span></div>
+ <div class="view" id="walkView">
+  <div class="top">
+    <span class="brand"><b>散步吧</b><span class="mode" id="mode">尚未出發</span></span>
+    <span class="icons">
+      <button class="icon" id="voice" aria-label="小嚮導語音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <button class="icon" id="shareWalk" aria-label="分享途中" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg></button>
+    </span>
+  </div>
   <div class="hint" id="hint">選一個遠近，出門散步吧</div>
 
   <div class="stage">
@@ -113,6 +192,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
 
   <div class="dist" id="dist">？<small></small></div>
+  <div class="distanceHint" id="distanceHint" hidden>長按可切換距離顯示</div>
   <div class="sub" id="sub"></div>
   <div class="say" id="say" aria-live="polite"></div>
 
@@ -120,19 +200,58 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button data-b="0" aria-pressed="false">近 ~500m</button><button data-b="1" class="sel" aria-pressed="true">中 ~1km</button><button data-b="2" aria-pressed="false">遠 ~2km</button>
   </div>
   <button class="main" id="go">出門散步吧</button>
-  <div class="row" id="walkrow" hidden><button id="redraw">換個地方</button><button id="voice">語音：開</button><button id="stop">收工</button></div>
+  <div class="acts" id="walkrow" hidden><button id="redraw">換個地方</button><i aria-hidden="true"></i><button id="stop">收工</button></div>
   <div class="sim" id="sim"><button id="stepTo">▲ 往目的地走</button><button id="stepRand">亂走</button><button id="turn">轉身 90°</button></div>
   <div class="foot" id="foot"></div>
+  <div class="foot" role="status" id="notificationWarning" hidden>這趟散步沒有開啟到達通知，回到這裡仍能查看地點。</div>
   <div class="foot" role="status" id="storageWarning" hidden></div>
-  <a id="credits" class="credit" href="https://echolupus802612.github.io/lukang-walk-app-content/credits.html" target="_blank" rel="noopener">資料來源</a>
+  <div class="minor">
+    <button id="returnNavigation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>帶我回去</button>
+    <button id="journalNote" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>記一筆</button>
+  </div>
+ </div>
+
+ <!-- 選單：設定、資料來源與回報都收在這裡，主畫面只留散步要用的 -->
+ <section class="view menu" id="menuView" aria-label="選單" hidden>
+  <h2>選單</h2>
+  <div class="group" id="walkSettings"><h3>散步</h3><div class="rows">
+    <button class="mrow" id="navigationSettings" aria-label="導航設定" hidden><span>導航設定<small>到站範圍、回程地點</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <button class="mrow" id="hideDistanceRow" role="switch" aria-checked="false" hidden>隱藏剩餘距離<span class="switch" aria-hidden="true"></span></button>
+    <button class="mrow" id="voiceRow" role="switch" aria-checked="true">小嚮導語音<span class="switch" aria-hidden="true"></span></button>
+  </div></div>
+  <div class="group"><h3>外觀</h3><div class="rows">
+    <button class="mrow" id="themeRow">深淺色<span class="v" id="themeValue">跟隨手機</span><span class="chev" aria-hidden="true">›</span></button>
+  </div></div>
+  <div class="group"><h3>關於</h3><div class="rows">
+    <button class="mrow" id="feedback">問題回報・意見<span class="chev" aria-hidden="true">›</span></button>
+    <a class="mrow" id="credits" href="https://echolupus802612.github.io/lukang-walk-app-content/credits.html" target="_blank" rel="noopener">資料來源與授權<span class="chev" aria-hidden="true">›</span></a>
+  </div></div>
+ </section>
 </div>
+
+<nav class="tabs" id="tabs" aria-label="分頁">
+  <button data-view="walkView" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>散步</button>
+  <button id="photoAlbum" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg>散步筆記</button>
+  <button data-view="menuView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>選單</button>
+</nav>
+
+<div class="sheetv" id="sharePanel"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="grip" aria-hidden="true"></div>
+  <h3 id="shareTitle">分享這趟散步</h3>
+  <p class="quote" id="shareQuote"></p>
+  <ul class="opts" id="shareOpts"></ul>
+</div></div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <div class="veil" id="veil"><div class="card" role="dialog" aria-modal="true" aria-labelledby="cname">
   <div class="no" id="cno">第 1 站</div><h2 id="cname"></h2><span class="tag" id="ctag"></span>
   <img class="ph" id="cph" alt="" hidden>
   <p id="cdesc"></p>
   <button id="snap" class="snap">拍一張留念</button>
+  <button id="visitNote" class="snap" hidden>這趟的筆記</button>
+  <div class="navlinks" id="cardNavlinks" hidden><button id="cardReturnNavigation" class="snap">帶我回去</button></div>
   <button id="again">再走一趟</button>
+  <button id="reportPlace" class="report" hidden>回報地點問題</button>
 </div></div>
 
 <div class="veil" id="sharev"><div class="card share" role="dialog" aria-modal="true" aria-label="分享透卡">
@@ -142,6 +261,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </div></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 
+<!--lukang-android-bridge-v1-->
 <script>/* 分享用的透卡：整張圖就是一張圓角卡片（貼文版面），使用者拍的照片只放在中間的照片格；
    狼耳小嚮導站在照片右下角，腳超出照片、落到下方，外圍是一圈虛線（像刀模貼紙）。
    版面借用社群貼文的感覺，但名稱、圖示都是自己的，不用任何平台的商標。
@@ -297,8 +417,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     // 文字：距離、地名＋第幾站、地點與日期
     c.fillStyle = t.ink; c.textBaseline = 'alphabetic';
     c.font = `700 ${Y(14)}px ${SANS}`; c.fillText(o.line, Y(22), Y(518));
-    c.font = `500 ${Y(16)}px ${KAI}`; c.fillText(`${o.name}・第 ${o.stop} 站`, Y(22), Y(542));
-    c.fillStyle = t.soft; c.font = `500 ${Y(11)}px ${SANS}`; c.fillText(`${o.place}　${o.date}`, Y(22), Y(563));
+    c.font = `500 ${Y(16)}px ${KAI}`;
+    c.fillText(o.stop == null ? o.name : `${o.name}・第 ${o.stop} 站`, Y(22), Y(542));
+    c.fillStyle = t.soft; c.font = `500 ${Y(11)}px ${SANS}`; c.fillText([o.place,o.date].filter(Boolean).join('　'), Y(22), Y(563));
     // 底列四個圖示，平均排開
     c.lineWidth = Y(2.2);
     const navY = Y(599);
@@ -354,6 +475,15 @@ for (const k in ANIM){ const im=new Image(); im.src=`sprites/${k}.webp`; }  // �
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = id => document.getElementById(id);
 const native = window.webkit?.messageHandlers?.lukangWalk;
+const backgroundWalk = !!native && window.lukangBackgroundWalk === true;
+const nativePhotos = !!native && window.lukangWalkPhotos === true;
+const nativeJournal = !!native && window.lukangWalkJournal === true;
+const nativePlaceReporting = !!native && window.lukangPlaceReporting === true;
+const navigation=!!native && !!window.lukangNavigation && typeof window.lukangNavigation==='object';
+const navPrefs={hideDistance:false,arrivalRadius:0,hasReturnPoint:false};
+let endedForReturn=0;
+let tripID=null,previousLegs=0;
+let freshWalkPage=true;
 const appValues = window.lukangInitialStore || {ver:2};
 function saveValues(values){
   if (native){
@@ -436,7 +566,7 @@ const voiceEl = new Audio(); voiceEl.preload = 'auto';
 function speak(line, src){
   if (!S.voice) return;
   try{ speechSynthesis.cancel(); }catch(e){}
-  const fallback = ()=>{ if (!('speechSynthesis' in window)) return; try{
+  const fallback = ()=>{ if (!('speechSynthesis' in window) || $('say').textContent!==line) return; try{
     const u = new SpeechSynthesisUtterance(line); u.lang='zh-TW'; u.rate=1; u.pitch=1.1;
     speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} };
   voiceEl.onerror = fallback;
@@ -470,6 +600,7 @@ const orientEv = 'ondeviceorientationabsolute' in window ? 'deviceorientationabs
 let sensorSerial = 0;
 let currentSession = null;
 let receiveNative = null;
+let cancelFirstFix=null;
 function resetFixes(){
   S.anchor=null; S.hits=0; S.heading=null; S.lastTimestamp=0;
   S.hitFix=S.fixAt; S.behindSince=0; S.lastMoveAt=Date.now();
@@ -504,16 +635,47 @@ async function keepAwake(){
   }catch(e){}finally{ if (wakeRequest===request) wakeRequest=null; }
 }
 // 收工、轉模擬時把定位、指南針、螢幕常亮都關掉；下次出發重新取得（臨時定位失敗的人也能重試）
-function stopSensors(){
+function stopSensors(notifyStop=true,notifyAwake=true){
+  cancelFirstFix?.(); cancelFirstFix=null;
   if (receiveNative) removeEventListener('lukangNative',receiveNative);
   receiveNative=null;
-  if (native && currentSession!==null) native.postMessage({action:'stop',session:currentSession});
+  if (native && notifyStop && currentSession!==null) native.postMessage({action:'stop',session:currentSession});
   currentSession=null;
-  if (native) native.postMessage({action:'awake',enabled:false});
+  $('notificationWarning').hidden=true;
+  if (native && notifyAwake) native.postMessage({action:'awake',enabled:false});
   if (S.watch!==null){ try{ navigator.geolocation.clearWatch(S.watch); }catch(e){} S.watch=null; }
   removeEventListener(orientEv, onOrient);
   releaseScreenLock();
   resetFixes(); S.acc=0;
+}
+function listenToNative(session, finishFirstFix){
+  receiveNative=({detail})=>{
+    if (currentSession!==session || detail?.session!==session) return;
+    switch(detail.type){
+      case 'position':
+        if (updatePosition(detail)) finishFirstFix?.(true);
+        break;
+      case 'heading':
+        S.heading=Number.isFinite(detail.degrees)?detail.degrees:null;
+        if (S.started && S.phase==='walking'){
+          $('mode').textContent=S.heading===null?'GPS（無指南針）':'GPS 實走';
+          if (navigation) refreshWalkDisplay(); else tick();
+        }
+        break;
+      case 'pause':
+        if (nativeJournal && tripID && !S.sim) previousLegs=null;
+        resetFixes(); break;
+      case 'error':
+        if (finishFirstFix?.(false)){S.locationFailure=detail.reason;break}
+        if (S.phase==='arrived'){stopSensors(); S.started=false;break}
+        finishJournal('interrupted');
+        reset();
+        useSim(detail.reason==='approximate'?'目前只允許大概位置，先在鹿港天后宮前模擬走走。':'定位中斷了，先在鹿港天后宮前模擬走走。');
+        pick();
+        break;
+    }
+  };
+  addEventListener('lukangNative',receiveNative);
 }
 async function startSensors(){
   const session = ++sensorSerial;
@@ -524,35 +686,13 @@ async function startSensors(){
     let waiting=true;
     const timer=setTimeout(()=>finish(false),12000);
     function finish(ok){
-      if (!waiting) return;
-      waiting=false; clearTimeout(timer); res(ok);
+      if (!waiting) return false;
+      waiting=false; cancelFirstFix=null; clearTimeout(timer); res(ok);
+      return true;
     }
+    cancelFirstFix=()=>finish(false);
     if (native){
-      receiveNative=({detail})=>{
-        if (currentSession!==session || detail?.session!==session) return;
-        switch(detail.type){
-          case 'position':
-            if (updatePosition(detail)) finish(true);
-            break;
-          case 'heading':
-            S.heading=Number.isFinite(detail.degrees)?detail.degrees:null;
-            if (S.started && !waiting){
-              $('mode').textContent=S.heading===null?'GPS（無指南針）':'GPS 實走';
-              tick();
-            }
-            break;
-          case 'pause': resetFixes(); break;
-          case 'error':
-            if (waiting){S.locationFailure=detail.reason;finish(false);break}
-            // 途中失去權限時，改用模擬重新選一個目的地，兩本足跡各自記錄。
-            if (S.phase==='arrived'){stopSensors(); S.started=false;break}
-            reset();
-            useSim(detail.reason==='approximate'?'目前只允許大概位置，先在鹿港天后宮前模擬走走。':'定位中斷了，先在鹿港天后宮前模擬走走。');
-            pick();
-            break;
-        }
-      };
-      addEventListener('lukangNative',receiveNative);
+      listenToNative(session,finish);
       native.postMessage({action:'start',session});
       return;
     }
@@ -602,11 +742,15 @@ function useSim(reason){
 
 /* ---------- 流程 ---------- */
 async function go(){
+  freshWalkPage=false;
   if (S.phase==='ready' && !S.started){
     S.started = true; $('go').disabled = true; $('go').textContent='找方向中…';
     if (!S.offer) say('greet'); // 在使用者點按時先開口，iOS 才肯放聲音
     if (S.sim){ S.acc=5; S.heading ??= 0; }
-    const ok = S.sim ? true : await startSensors();
+    const request = S.sim ? null : startSensors();
+    const session = currentSession;
+    const ok = request ? await request : true;
+    if (!S.started || S.phase!=='ready' || session!==currentSession) return;
     if (!S.sim){
       if (!ok){
         S.offer=null;
@@ -633,40 +777,92 @@ function pick(){
     const n = x.near;
     S.offer = n;
     S.started=false; stopSensors();
-    const reason = n?.recentNearby ? '這個距離內的地點最近都去過了' : '這個距離內沒有可抽選的地點';
-    $('hint').textContent = n ? reason+'，最近可抽選的地點約 '+fmt(n.d).join(' ') : '附近沒有可以去的地方';
+    $('hint').textContent = n ? offerHint(n) : '附近沒有可以去的地方';
     $('go').textContent = n ? '那就走遠一點' : '出門散步吧';
     return;
   }
-  try{ const pre = new Audio(); pre.preload='auto'; pre.src='voice/arrived.mp3'; }catch(e){}
-  if (x.p.ph){ const im = new Image(); im.src = `photos/${x.p.id}.webp`; }   // 走路時先載好，到了直接顯示
-  S.walked = 0; S.walkFrom = S.pos;
-  S.target = x.p; S.startD = x.d; S.saidHalf = S.saidNear = false; S.phase='walking'; S.pickAt = Date.now(); S.lastFarAt = Date.now();
-  S.hits = 0; $('redraw').disabled=false;
   recSet('drawn', rec('drawn',0)+1);
-  $('hint').textContent = '這次要去：' + (HINT[x.p.cat]||HINT.other);
+  if (nativeJournal){
+    if (tripID) previousLegs=journalDistance();
+    else { tripID=crypto.randomUUID(); previousLegs=0; }
+    if (navigation && !S.sim) try{ localStorage.setItem('lukangNavBand',JSON.stringify({id:tripID,band:S.band})); }catch(e){}
+  }
+  showWalk(x.p,x.d);
+  if (nativeJournal){
+    const target={id:tripID,isSimulated:S.sim,placeID:x.p.id,name:x.p.name,area:x.p.area || '',
+                  latitude:x.p.lat,longitude:x.p.lng};
+    native.postMessage(S.sim ? {action:'journalBegin',...target} : {action:'target',session:currentSession,...target});
+  } else if (backgroundWalk && !S.sim){
+    native.postMessage({action:'target',session:currentSession,placeID:x.p.id,latitude:x.p.lat,longitude:x.p.lng});
+  }
+}
+function journalDistance(){
+  return previousLegs===null || S.walked===null ? null : previousLegs+S.walked;
+}
+function offerHint(n){
+  const reason = n.recentNearby ? '這個距離內的地點最近都去過了' : '這個距離內沒有可抽選的地點';
+  return navPrefs.hideDistance ? reason+'，可以走遠一點。' : reason+'，最近可抽選的地點約 '+fmt(n.d).join(' ');
+}
+function finishJournal(status,stop=null){
+  if (nativeJournal && tripID && S.phase==='walking')
+    native.postMessage({action:'journalFinish',id:tripID,status,walked:journalDistance(),stop});
+}
+function showWalk(place,distance){
+  freshWalkPage=false;
+  try{ const pre = new Audio(); pre.preload='auto'; pre.src='voice/arrived.mp3'; }catch(e){}
+  if (place.ph){ const im = new Image(); im.src = `photos/${place.id}.webp`; }
+  S.walked=distance===null?null:0; S.walkFrom=S.pos;
+  S.target=place; S.startD=distance; S.saidHalf=false; S.saidNear=false; S.phase='walking';
+  S.pickAt=Date.now(); S.lastFarAt=S.pickAt; S.hits=0;
+  $('hint').textContent = '這次要去：' + (HINT[place.cat]||HINT.other);
   $('bands').hidden = true; $('go').hidden = true; $('walkrow').hidden = false;
+  $('journalNote').hidden=!nativeJournal || !tripID; $('shareWalk').hidden=false;
+  $('distanceHint').hidden=!navigation; $('dist').classList.toggle('pressable',navigation);
+  $('go').disabled=false; $('redraw').disabled=!S.pos;
   $('sim').classList.toggle('on',S.sim);
   void keepAwake();
+  if (navigation) refreshWalkDisplay();
   tick(true);
 }
 function arrive(){
-  S.phase='arrived'; const t=S.target; clearInterval(simT); simT=null;
-  $('walkrow').hidden = true; $('sim').classList.remove('on');   // 歡呼的 1.8 秒內不能再換地方或收工
+  const t=S.target;
   const previous=rec('seen');
   const seen=previous.includes(t.id)?previous:[...previous,t.id];
   const recent=[t.id,...rec('recent').filter(i=>i!==t.id)].slice(0,12);
   const prefix=S.sim?'sim_':'';
   saveValues({[prefix+'seen']:seen,[prefix+'recent']:recent});
-  S.started=false; stopSensors();
-  document.querySelector('.app').inert=true;
+  if (S.sim) finishJournal('arrived',seen.length);
+  stopSensors();
   if (native) native.postMessage({action:'arrived'});
   else try{ navigator.vibrate && navigator.vibrate([60,40,120]); }catch(e){}
+  const visitID=nativeJournal ? tripID : nativePhotos && S.sim ? crypto.randomUUID() : null;
+  showArrival(t,seen.length,visitID);
+}
+function showArrival(t,count,visitID,arrivalDate){
+  freshWalkPage=false;
+  let walked=null;
+  if (S.phase==='walking' && S.walked!==null){
+    if (nativeJournal && visitID===tripID){
+      // 手機可能先在背景判定抵達，頁面沒有觀察到的最後一段無法計算。
+      if (S.sim || (S.pos && dist(S.pos,[t.lat,t.lng])<=(navPrefs.arrivalRadius || 40))) walked=journalDistance();
+    }
+    else if (S.target?.id===t.id) walked=Math.max(S.walked,S.startD);
+  }
+  tripID=null; previousLegs=0;
+  S.started=false; S.phase='arrived'; S.target=t;
+  clearInterval(simT); simT=null;
+  $('distanceHint').hidden=true; $('dist').classList.remove('pressable');
+  $('walkrow').hidden=true; $('sim').classList.remove('on');
+  $('journalNote').hidden=true; $('shareWalk').hidden=true; $('visitNote').hidden=!nativeJournal || !visitID;
+  $('reportPlace').hidden=!(nativePlaceReporting && !S.sim && visitID && visitID===presentingToken);
+  $('go').disabled=false;
+  document.querySelector('.app').inert=true;
   say('arrived');
-  $('cno').textContent = `第 ${seen.length} 站`;
+  $('cno').textContent = `第 ${count} 站`;
   const now = new Date(), pad = v => String(v).padStart(2, '0');
-  S.memo = {name:t.name, stop:seen.length, area:t.area || '', walked:Math.max(S.walked, S.startD),
-            date:`${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}`};
+  S.memo = {id:visitID,placeID:t.id,isSimulated:S.sim,name:t.name,stop:count,area:t.area || '',walked,
+            date:arrivalDate || `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())}`};
+  if (nativePhotos) $('snap').hidden=!visitID;
   $('cname').textContent = t.name;
   $('ctag').textContent = TAG[t.tag] || HINT[t.cat] || '';
   $('cdesc').textContent = t.desc || '沒有留下說明的地方。站一下，看看它現在的樣子。';
@@ -674,42 +870,127 @@ function arrive(){
   if (t.ph){ ph.src = `photos/${t.id}.webp`; ph.alt = t.name + '的照片'; ph.hidden = false; }
   else { ph.hidden = true; ph.removeAttribute('src'); }
   clearTimeout(S.cardT);
-  S.cardT = setTimeout(()=>{ if (S.phase!=='arrived') return; $('veil').classList.add('on'); $('again').focus(); }, 1800);   // 先讓他歡呼兩輪再蓋上地點卡
+  S.cardT = setTimeout(()=>{
+    if (S.phase!=='arrived') return;
+    $('veil').classList.add('on'); $('again').focus();
+    acknowledgeVisibleArrival();
+  }, 1800);
 }
 function reset(){
   clearTimeout(S.cardT); S.cardT=0;
   document.querySelector('.app').inert=false;
   $('veil').classList.remove('on'); S.phase='ready'; S.target=null; S.offer=null;
+  S.memo=null; tripID=null; previousLegs=0;
+  $('reportPlace').hidden=true;
+  $('photoAlbum').hidden=!(nativePhotos || nativeJournal); $('journalNote').hidden=true; $('shareWalk').hidden=true; $('visitNote').hidden=true;
   $('bands').hidden=false; $('go').hidden=false; $('go').textContent='再走一趟'; $('walkrow').hidden=true;
+  $('distanceHint').hidden=true; $('dist').classList.remove('masked','pressable');
   $('sim').classList.remove('on');
   $('hint').textContent='選一個遠近，出門散步吧'; $('dist').innerHTML='？<small></small>'; $('sub').textContent=statLine();
 }
 const statLine = () => `${S.sim?'模擬：':''}出發過 ${rec('drawn',0)} 次 · 到過 ${rec('seen').length} 處`;
 
+// 真實足跡由手機入帳。地點卡顯示後才回覆，讓頁面重載時仍能收到尚未揭曉的地點。
+let presentingToken=null;
+const shownTokens=new Map();
+function confirmShownArrival(token){
+  const walked=shownTokens.get(token);
+  const message={action:'arrivalShown',token};
+  if (Number.isFinite(walked)) message.walked=walked;
+  native.postMessage(message);
+}
+function acknowledgeVisibleArrival(){
+  if (!presentingToken || document.hidden || !$('veil').classList.contains('on')) return;
+  const token=presentingToken;
+  shownTokens.set(token,nativeJournal && S.memo?.id===token ? S.memo.walked : null);
+  presentingToken=null;
+  confirmShownArrival(token);
+}
+function receiveWalkEvent({detail}){
+  if (!detail) return;
+  const {type,session,placeID,token}=detail;
+  if (type==='notificationUnavailable'){
+    if (session===currentSession && S.phase==='walking' && !S.sim) $('notificationWarning').hidden=false;
+    return;
+  }
+  if (type!=='arrival' && type!=='resumeWalk') return;
+  if (type==='arrival' && shownTokens.has(token)){
+    confirmShownArrival(token);
+    return;
+  }
+  if (!Number.isSafeInteger(session) || session<1 || !Number.isSafeInteger(placeID)) return;
+  if (navigation && session<=endedForReturn && !(type==='arrival' && detail.replayAfterReturn===true)) return;
+  const place=PLACES.find(p=>p.id===placeID);
+  if (type==='resumeWalk'){
+    // 同一趟的舊快照不能覆蓋剛換好的目的地，或讓已收工的散步重新開始。
+    if (!place || session<sensorSerial || (session===sensorSerial && (currentSession===null || S.phase==='walking'))) return;
+    if (tripID && tripID!==detail.id) finishJournal('interrupted');
+    stopSensors(false);
+    reset();
+    sensorSerial=currentSession=session;
+    S.sim=false; S.started=true; S.pos=null; S.offer=null;
+    if (nativeJournal){ tripID=typeof detail.id==='string' ? detail.id : null; previousLegs=null; }
+    if (navigation && tripID) try{
+      const saved=JSON.parse(localStorage.getItem('lukangNavBand'));
+      if (saved?.id===tripID && Number.isInteger(saved.band) && saved.band>=0 && saved.band<BANDS.length) selectBand(saved.band);
+    }catch(e){}
+    listenToNative(session);
+    $('mode').textContent='GPS（無指南針）'; $('dist').textContent='？'; $('sub').textContent='正在取得目前位置…'; $('foot').textContent='';
+    showWalk(place,null);
+    return;
+  }
+  if (typeof token!=='string' || !token || token===presentingToken ||
+      !Array.isArray(detail.seen) || !Array.isArray(detail.recent)) return;
+  sensorSerial=Math.max(sensorSerial,session);
+  presentingToken=token;
+  Object.assign(appValues,{seen:detail.seen,recent:detail.recent});
+  if (tripID && tripID!==token) finishJournal('interrupted');
+  if (session!==currentSession || (nativeJournal && detail.distanceIncomplete===true)) S.walked=null;
+  stopSensors(false);
+  S.sim=false;
+  // 換地點與到達可能同時發生；以手機已經記錄的地點揭曉。
+  if (!place) S.pos=null;
+  showArrival(place || {id:placeID,name:'先前造訪的地點',desc:'這一站已記入足跡，目前的地點資料沒有收錄這裡。'},detail.seen.length,token,detail.date);
+}
+
 /* ---------- 每次位置變化 ---------- */
+function refreshWalkDisplay(d){
+  if (S.phase!=='walking') return;
+  $('dist').classList.toggle('masked',navPrefs.hideDistance);
+  if (navPrefs.hideDistance) $('dist').textContent='剩餘距離已隱藏';
+  else if (!S.pos || !S.target) $('dist').textContent='？';
+  else {
+    const [n,u]=fmt(d ?? dist(S.pos,[S.target.lat,S.target.lng]));
+    const sm=document.createElement('small'); sm.textContent=u;
+    $('dist').replaceChildren(n,sm);
+  }
+  if (!S.pos || !S.target) return;
+  $('sub').textContent = S.acc>35 ? (navPrefs.hideDistance ? '定位訊號較弱' : `定位誤差約 ${Math.round(S.acc)} 公尺`)
+    : S.heading==null ? `沒有指南針・目標在${DIR8[Math.round(bearing(S.pos,[S.target.lat,S.target.lng])/45)%8]}方` : statLine();
+}
 function tick(first){
   if (S.phase!=='walking' || !S.pos || !S.target) return;
   const tp=[S.target.lat,S.target.lng], d=dist(S.pos,tp);
+  if (S.startD===null){ S.startD=d; $('redraw').disabled=false; }
   if (S.walkFrom){
     const step = dist(S.walkFrom, S.pos);
     if (step > 80) S.walkFrom = S.pos;
-    else if (step >= 3 && (S.sim || S.acc <= 35)){ S.walked += step; S.walkFrom = S.pos; }
+    else if (step >= 3 && (S.sim || S.acc <= 35)){ if (S.walked!==null) S.walked += step; S.walkFrom = S.pos; }
   } else S.walkFrom = S.pos;
-  const [n,u]=fmt(d); $('dist').innerHTML=''; $('dist').append(n); const sm=document.createElement('small'); sm.textContent=u; $('dist').append(sm);
-  const blind = S.heading==null;
-  $('sub').textContent = S.acc>35 ? `定位誤差約 ${Math.round(S.acc)} 公尺`
-    : blind ? `沒有指南針・目標在${DIR8[Math.round(bearing(S.pos,tp)/45)%8]}方` : statLine();
+  refreshWalkDisplay(d);
   if (S.acc>60 && say('weak')) act('care', 4000);
   /* 到達：定位夠準（誤差 ≤ ACC_OK），而且連續兩筆不同的定位都在範圍內才算，避免一筆亂跳的定位就揭曉。
      門檻還要在巷弄裡實測校準 */
-  if (d <= Math.min(ARRIVE+S.acc/2,40)){
-    if (S.sim) return arrive();
-    if (S.acc > ACC_OK){ S.hits=0; $('sub').textContent='已經很近了，等定位準一點…'; return; }
+  if (d <= (navPrefs.arrivalRadius || Math.min(ARRIVE+S.acc/2,40))){
+    if (S.sim){ if (!(navigation && first)) arrive(); return; }
+    if (S.acc > ACC_OK){ S.hits=0; if (!navPrefs.hideDistance) $('sub').textContent='已經很近了，等定位準一點…'; return; }
+    if (backgroundWalk){ if (!navPrefs.hideDistance) $('sub').textContent='已經很近了，確認位置中…'; return; }
     if (S.fixAt !== S.hitFix){ S.hitFix = S.fixAt; S.hits++; }
     if (S.hits >= 2) return arrive();
-    $('sub').textContent='已經很近了，確認位置中…'; return;
+    if (!navPrefs.hideDistance) $('sub').textContent='已經很近了，確認位置中…'; return;
   }
   S.hits = 0;
+  if (navPrefs.hideDistance) return;
   const now=Date.now();
   if (!first && !S.saidHalf && d < S.startD/2 && S.startD>300){ S.saidHalf=true; say('half'); }
   else if (!S.saidNear && d < 80){ S.saidNear=true; say('near'); }
@@ -780,23 +1061,156 @@ hold($('stepRand'), ()=>{ if(S.phase!=='walking') return; randDir += (Math.rando
 $('turn').onclick = ()=>{ S.heading = ((S.heading||0)+90)%360; };
 
 /* ---------- 按鈕 ---------- */
-document.querySelectorAll('#bands button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#bands button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',String(x===b))}); S.band=+b.dataset.b;
-  if (S.offer){ S.offer=null; $('hint').textContent='選一個遠近，出門散步吧'; $('go').textContent = S.started?'再走一趟':'出門散步吧'; } });
+function selectBand(band){
+  S.band=band;
+  document.querySelectorAll('#bands button').forEach(b=>{
+    const selected=+b.dataset.b===band;
+    b.classList.toggle('sel',selected);b.setAttribute('aria-pressed',String(selected));
+  });
+  if (S.phase==='ready'){
+    S.offer=null; $('hint').textContent='選一個遠近，出門散步吧';
+    if (!S.started) $('go').textContent='出門散步吧';
+  }
+}
+document.querySelectorAll('#bands button').forEach(b=>b.onclick=()=>selectBand(+b.dataset.b));
+if (navigation){
+  $('returnNavigation').hidden=false; $('navigationSettings').hidden=false; $('hideDistanceRow').hidden=false;
+  $('cardNavlinks').hidden=false;
+  $('navigationSettings').onclick=()=>native.postMessage({action:'navigationSettings'});
+  $('hideDistanceRow').onclick=()=>{
+    const hidden=!navPrefs.hideDistance;
+    applyPreferences({hideDistance:hidden}); native.postMessage({action:'setHideDistance',hidden});
+  };
+  $('returnNavigation').onclick=$('cardReturnNavigation').onclick=()=>{
+    const message={action:'returnNavigation'};
+    if (currentSession!==null) message.session=currentSession;
+    if (tripID || S.memo?.id) message.id=tripID || S.memo.id;
+    native.postMessage(message);
+  };
+  function applyPreferences(p){
+    if (typeof p.hideDistance==='boolean') navPrefs.hideDistance=p.hideDistance;
+    if (typeof p.hasReturnPoint==='boolean') navPrefs.hasReturnPoint=p.hasReturnPoint;
+    $('hideDistanceRow').setAttribute('aria-checked',String(navPrefs.hideDistance));
+    if ([0,25,50,100].includes(p.arrivalRadius) && p.arrivalRadius!==navPrefs.arrivalRadius){
+      navPrefs.arrivalRadius=p.arrivalRadius; S.hits=0; S.hitFix=S.fixAt;
+    }
+    $('returnNavigation').title=$('cardReturnNavigation').title=navPrefs.hasReturnPoint ? '開始回程' : '設定回程地點';
+    if (navPrefs.hideDistance && [...LINES.half,...LINES.near,...LINES.far].includes($('say').textContent)){
+      $('say').classList.remove('on'); $('say').textContent=''; voiceEl.pause(); voiceEl.onerror=null;
+      try{ speechSynthesis.cancel(); }catch(e){}
+    }
+    if (S.offer) $('hint').textContent=offerHint(S.offer);
+    refreshWalkDisplay();
+  }
+  applyPreferences(window.lukangNavigation);
+  let pressTimer;
+  const endPress=()=>{ clearTimeout(pressTimer); };
+  $('dist').addEventListener('pointerdown',e=>{
+    endPress();
+    if (S.phase!=='walking' || e.button!==0 || !e.isPrimary) return;
+    const target=S.target;
+    pressTimer=setTimeout(()=>{
+      if (S.phase!=='walking' || S.target!==target) return;
+      const hidden=!navPrefs.hideDistance;
+      applyPreferences({hideDistance:hidden}); native.postMessage({action:'setHideDistance',hidden});
+    },600);
+  });
+  for (const event of ['pointerup','pointercancel','pointerleave']) $('dist').addEventListener(event,endPress);
+  $('dist').addEventListener('contextmenu',e=>{ if (S.phase==='walking') e.preventDefault(); });
+  addEventListener('lukangNative',({detail})=>{
+    if (detail?.type==='navigationPreferences'){ applyPreferences(detail); return; }
+    if (detail?.type!=='leaveForReturn') return;
+    endedForReturn=Math.max(endedForReturn,sensorSerial);
+    endPress(); clearInterval(simT); simT=null;
+    clearTimeout(say.t); $('say').classList.remove('on'); $('say').textContent='';
+    voiceEl.pause(); voiceEl.onerror=null; try{ speechSynthesis.cancel(); }catch(e){}
+    presentingToken=null; S.started=false; stopSensors(false,false);
+    if (!S.forcedSim){ S.sim=false; S.pos=null; }
+    reset(); $('go').disabled=false; $('go').textContent='出門散步吧';
+    $('mode').textContent=S.sim ? '模擬行走' : '尚未出發'; $('foot').textContent='';
+  });
+}
 $('go').onclick = go;
 $('redraw').onclick = pick;
 // 收工＝結束這趟散步：關定位、指南針和螢幕常亮；下次出發重新取得
 $('stop').onclick = ()=>{ say('bye'); act('bye', 3200);
+  finishJournal('stopped');
   S.started = false; stopSensors();
   if (!S.forcedSim){ S.sim = false; $('foot').textContent = ''; }
   reset(); $('go').textContent = '出門散步吧'; $('mode').textContent = S.sim ? '模擬行走' : '已收工'; };
 $('again').onclick = ()=>{ reset(); $('go').focus(); };
+/* 途中分享：不透露要去哪裡，只說還有多遠；隱藏距離時連距離也不說 */
+function walkShareText(){
+  let left = '';
+  if (!navPrefs.hideDistance && S.pos && S.target){ const [n,u] = fmt(dist(S.pos,[S.target.lat,S.target.lng])); left = `，還有 ${n} ${u}`; }
+  return `小嚮導要帶我去一個還不知道的地方${left} #散步吧`;
+}
+/* 分享面板：各平台的發文連結，按下去直接開該平台的發文頁，文字已填好（只能帶文字，帶不了圖） */
+const SHARE_TO = [
+  {id:'line', name:'LINE', url:t=>`https://line.me/R/share?text=${encodeURIComponent(t)}`,
+   icon:'<svg viewBox="0 0 24 24"><path d="M12 4C7 4 3 7.2 3 11.2c0 3.6 3.2 6.6 7.5 7.1l.7 2.2 2.6-2.3c4.2-.6 7.2-3.6 7.2-7C21 7.2 17 4 12 4z"/><path d="M7.5 9.5v3.5h2M11.5 9.5V13M14 13V9.5l2.5 3.5V9.5"/></svg>'},
+  {id:'instagram', name:'Instagram', note:'先複製文字', copy:true, url:()=>'https://www.instagram.com/',
+   icon:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></svg>'},
+  {id:'threads', name:'Threads', url:t=>`https://www.threads.net/intent/post?text=${encodeURIComponent(t)}`, icon:'@'},
+  {id:'x', name:'X', url:t=>`https://x.com/intent/tweet?text=${encodeURIComponent(t)}`, icon:'X'},
+  {id:'bluesky', name:'Bluesky', url:t=>`https://bsky.app/intent/compose?text=${encodeURIComponent(t)}`,
+   icon:'<svg viewBox="0 0 24 24"><path d="M12 11C10 7 7 5 5 5s-2 3 0 6 5 2 7 0zm0 0c2-4 5-6 7-6s2 3 0 6-5 2-7 0zm0 0c-1 3-3 6-5 7m5-7c1 3 3 6 5 7"/></svg>'},
+  {id:'copy', name:'複製文字', copy:true,
+   icon:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg>'},
+  {id:'more', name:'其他 App…', system:true,
+   icon:'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>'}
+];
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>{ t.hidden=true; },2200); }
+async function copyText(text){
+  if (native){ native.postMessage({action:'copyText',text}); return true; }
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){ return false; }
+}
+function openShare(url){ if (native) native.postMessage({action:'openURL',url}); else window.open(url,'_blank','noopener,noreferrer'); }
+$('shareOpts').innerHTML = SHARE_TO.filter(x=>!x.system || native || navigator.share).map(x=>
+  `<li><button data-to="${x.id}"><span class="ic" aria-hidden="true">${x.icon}</span>${x.name}${x.note?`<span class="note">${x.note}</span>`:''}</button></li>`).join('');
+function closeShare(){ $('sharePanel').classList.remove('on'); $('shareWalk').focus(); }
+$('shareOpts').onclick = async e=>{
+  const b = e.target.closest('button'); if (!b) return;
+  const to = SHARE_TO.find(x=>x.id===b.dataset.to), text = $('shareQuote').textContent;
+  closeShare();
+  if (to.system){
+    if (native) native.postMessage({action:'shareText',text});
+    else { try{ await navigator.share({text}); }catch(err){} }
+    return;
+  }
+  if (to.copy) toast(await copyText(text) ? (to.id==='instagram' ? '已複製，貼到 IG 的說明欄' : '已複製') : '無法複製');
+  if (to.url) openShare(to.url(text));
+};
+$('sharePanel').onclick = e=>{ if (e.target===$('sharePanel')) closeShare(); };
+addEventListener('keydown', e=>{ if (e.key==='Escape' && $('sharePanel').classList.contains('on')) closeShare(); });
+$('shareWalk').onclick = ()=>{
+  if (S.phase !== 'walking') return;
+  $('shareQuote').textContent = walkShareText();
+  $('sharePanel').classList.add('on'); $('shareOpts').querySelector('button').focus();
+};
+if (nativePlaceReporting){
+  $('reportPlace').onclick=()=>{
+    if ($('reportPlace').hidden || !$('veil').classList.contains('on') || S.phase!=='arrived' || !S.memo) return;
+    native.postMessage({action:'reportPlace',placeID:S.memo.placeID,visitID:S.memo.id});
+  };
+}
 
-/* ---------- 拍一張留念：拍照 → 做成透卡 → 用手機的分享面板傳到社群 ----------
-   照片只在這支手機上處理，不會上傳；重新繪製成圖片時，照片裡的拍攝位置等資料也一併去掉。
-   iPhone App 版還沒接上相機與原生分享，先不顯示這個按鈕。 */
+/* ---------- 拍一張留念：在手機上將相片與這一趟的地點、日期繪成透卡 ---------- */
 if (native || typeof renderShareCard !== 'function') $('snap').hidden = true;
 const loadImg = src => new Promise((ok, no)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = no; i.src = src; });
+async function drawPhotoCard(photoUrl,m,sprites){
+  const [photo,sticker,avatar]=await Promise.all([loadImg(photoUrl),loadImg(sprites.cheer),loadImg(sprites.idle)]);
+  const words=m.name+m.area+'散步吧小嚮導走了公里公尺第站'+m.date;
+  await Promise.all(['700 40px "LXGW WenKai TC"', '500 40px "LXGW WenKai TC"', '700 40px "Noto Sans TC"', '500 40px "Noto Sans TC"']
+    .map(font=>document.fonts.load(font,words).catch(()=>{})));
+  const distanceLine=m.walked===null?'':'走了 '+fmt(m.walked).join(' ');
+  return renderShareCard({photo,sticker,avatar,theme:'brick',name:m.name,stop:m.stop,line:distanceLine,place:m.area,date:m.date});
+}
+function cardBase64(card){
+  const png=card.toDataURL('image/png'), prefix='data:image/png;base64,';
+  if (!png.startsWith(prefix)) throw new Error('透卡圖片未能產生。');
+  return png.slice(prefix.length);
+}
 let shareFile = null, shareUrl = '', photoVersion = 0;
 function clearShareCard(){
   shareFile=null; $('shareGo').disabled=true;
@@ -805,7 +1219,70 @@ function clearShareCard(){
   return ++photoVersion;
 }
 function shareMsg(text){ $('shareMsg').textContent = text; }
-$('snap').onclick = ()=>{ $('cam').value = ''; $('cam').click(); };
+if (nativeJournal){
+  $('photoAlbum').hidden=false;
+  $('photoAlbum').onclick=()=>native.postMessage({action:'journal'});
+  $('journalNote').onclick=()=>{
+    if (S.phase==='walking' && tripID) native.postMessage({action:'journal',id:tripID});
+  };
+  $('visitNote').onclick=()=>{
+    if (S.phase==='arrived' && S.memo?.id && $('veil').classList.contains('on')) native.postMessage({action:'journal',id:S.memo.id});
+  };
+  window.lukangJournalPlaces=ids=>{
+    const wanted=new Set(Array.isArray(ids)?ids:[]);
+    return PLACES.filter(p=>wanted.has(p.id)).map(p=>({placeID:p.id,name:p.name,latitude:p.lat,longitude:p.lng}));
+  };
+  window.lukangRenderJournalCard=async (photoBase64,snapshot)=>{
+    const titles={walking:'散步途中',stopped:'已收工的散步',interrupted:'中斷的散步',arrived:'到站紀錄',legacy:'舊到訪地點'};
+    if (!snapshot || typeof snapshot.id!=='string' || !snapshot.id || !Object.hasOwn(titles,snapshot.status))
+      throw new Error('找不到這一趟散步日誌。');
+    const reveal=snapshot.status==='arrived' || snapshot.status==='legacy';
+    const name=reveal && typeof snapshot.name==='string' && snapshot.name.trim() ? snapshot.name : titles[snapshot.status];
+    const memo={name,area:reveal && typeof snapshot.area==='string' ? snapshot.area : '',
+                stop:reveal && Number.isSafeInteger(snapshot.stop) && snapshot.stop>0 ? snapshot.stop : null,
+                walked:Number.isFinite(snapshot.walked) && snapshot.walked>=0 ? snapshot.walked : null,
+                date:typeof snapshot.date==='string' && /^\d{4}\.\d{2}\.\d{2}$/.test(snapshot.date) ? snapshot.date : ''};
+    return cardBase64(await drawPhotoCard('data:image/jpeg;base64,'+photoBase64,memo,window.lukangCardSprites));
+  };
+} else if (nativePhotos){
+  $('photoAlbum').hidden=false;
+  $('photoAlbum').onclick=()=>native.postMessage({action:'photoAlbum'});
+}
+if (nativePhotos){
+  $('snap').onclick=()=>{
+    if (S.phase!=='arrived' || !$('veil').classList.contains('on') || !S.memo?.id) return;
+    const {id,placeID,name,date,isSimulated,stop,walked,area}=S.memo;
+    native.postMessage({action:'walkPhoto',visit:{id,placeID,name,date,isSimulated,stop,walked,area}});
+  };
+  function canRecoverPhoto(){
+    return freshWalkPage && S.phase==='ready' && !S.started && !S.memo;
+  }
+  function validPhotoSnapshot(m,id){
+    return m && typeof id==='string' && id.length>0 && m.id===id &&
+      Number.isSafeInteger(m.placeID) && m.placeID>0 && typeof m.name==='string' && m.name.trim().length>0 &&
+      typeof m.date==='string' && /^\d{4}\.(0[1-9]|1[0-2])\.(0[1-9]|[12]\d|3[01])$/.test(m.date) &&
+      typeof m.isSimulated==='boolean' && Number.isSafeInteger(m.stop) && m.stop>0 &&
+      (m.walked===null || (Number.isFinite(m.walked) && m.walked>=0)) && typeof m.area==='string';
+  }
+  window.lukangRenderWalkCard=async (photoBase64,visitID,recoveredMemo)=>{
+    const current=S.memo;
+    let memo;
+    if (visitID && current?.id===visitID && S.phase==='arrived' && $('veil').classList.contains('on')){
+      memo=current;
+    } else if (canRecoverPhoto() && validPhotoSnapshot(recoveredMemo,visitID)){
+      // 相機開啟期間頁面可能被系統回收。只使用原生端為這次選圖保留的到站資料。
+      memo={...recoveredMemo};
+    } else {
+      throw new Error('這一趟散步已經結束。');
+    }
+    // 離線頁面使用原生端隨附的兩張角色圖，讓 WebKit 可以匯出畫布。
+    const card=await drawPhotoCard('data:image/jpeg;base64,'+photoBase64,memo,window.lukangCardSprites);
+    if (current ? S.memo!==current : !canRecoverPhoto()) throw new Error('目前顯示的散步紀錄已變更。');
+    return cardBase64(card);
+  };
+} else if (!native){
+  $('snap').onclick=()=>{ $('cam').value=''; $('cam').click(); };
+}
 $('shareRetake').onclick = ()=>{ $('cam').value = ''; $('cam').click(); };
 $('shareClose').onclick = ()=>{ clearShareCard(); $('sharev').classList.remove('on'); $('snap').focus(); };
 $('cam').onchange = async ()=>{
@@ -815,13 +1292,8 @@ $('cam').onchange = async ()=>{
   $('sharev').classList.add('on'); shareMsg('做成透卡中…');
   const photoUrl = URL.createObjectURL(f);
   try{
-    const m = S.memo, [n,u] = fmt(m.walked);
-    const [photo, sticker, avatar] = await Promise.all([loadImg(photoUrl), loadImg('sprites/cheer.webp'), loadImg('sprites/idle.webp')]);
-    const words = m.name + m.area + '散步吧小嚮導走了公里公尺第站' + m.date;
-    await Promise.all(['700 40px "LXGW WenKai TC"', '500 40px "LXGW WenKai TC"', '700 40px "Noto Sans TC"', '500 40px "Noto Sans TC"']
-      .map(font=>document.fonts.load(font, words).catch(()=>{})));
-    const cv = renderShareCard({photo, sticker, avatar, theme:'brick', name:m.name, stop:m.stop, line:`走了 ${n} ${u}`,
-                                place:m.area, date:m.date});
+    const m=S.memo;
+    const cv=await drawPhotoCard(photoUrl,m,{cheer:'sprites/cheer.webp',idle:'sprites/idle.webp'});
     const blob = await new Promise(ok=>cv.toBlob(ok, 'image/png'));
     if (photoVersion!==version) return;
     if (!blob) throw new Error('toBlob');
@@ -848,17 +1320,50 @@ $('shareGo').onclick = async ()=>{
   document.body.append(a); a.click(); a.remove();
   shareMsg('已存成圖片，可以到相簿或下載資料夾找它。');
 };
-$('voice').textContent = '語音：'+(S.voice?'開':'關');
-$('voice').onclick = ()=>{ S.voice=!S.voice; store.set('voice',S.voice); $('voice').textContent='語音：'+(S.voice?'開':'關');
+function showVoice(){
+  $('voice').setAttribute('aria-pressed',String(S.voice)); $('voiceRow').setAttribute('aria-checked',String(S.voice));
+}
+showVoice();
+$('voice').onclick = $('voiceRow').onclick = ()=>{ S.voice=!S.voice; store.set('voice',S.voice); showVoice();
   if(!S.voice){ try{speechSynthesis.cancel()}catch(e){} voiceEl.pause(); } };
+
+/* ---------- 底部分頁與選單 ---------- */
+function showView(id){
+  for (const v of ['walkView','menuView']) $(v).hidden = v!==id;
+  document.querySelectorAll('#tabs [data-view]').forEach(b=>b.dataset.view===id ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  scrollTo(0,0);
+}
+document.querySelectorAll('#tabs [data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+const THEMES = [['','跟隨手機'],['light','淺色'],['dark','深色']];
+function applyTheme(t){
+  const [value,label] = THEMES.find(x=>x[0]===t) || THEMES[0];
+  if (value) document.documentElement.dataset.theme=value; else delete document.documentElement.dataset.theme;
+  $('themeValue').textContent=label;
+  if (native) native.postMessage({action:'theme',value});
+}
+applyTheme(store.get('theme',''));
+$('themeRow').onclick = ()=>{
+  const i = THEMES.findIndex(x=>x[0]===(document.documentElement.dataset.theme||''));
+  const next = THEMES[(i+1)%THEMES.length][0]; store.set('theme',next); applyTheme(next);
+};
+const FEEDBACK = 'mailto:echolupus802612@gmail.com?subject='+encodeURIComponent('散步吧意見回報');
+$('feedback').onclick = ()=>{ if (native) native.postMessage({action:'openURL',url:FEEDBACK}); else location.href=FEEDBACK; };
 document.addEventListener('visibilitychange', ()=>{
-  if (document.hidden){releaseScreenLock();clearInterval(simT);simT=null;return}
+  if (document.hidden){
+    if (nativeJournal && tripID && !S.sim) previousLegs=null;
+    releaseScreenLock(); clearInterval(simT);simT=null;return
+  }
+  acknowledgeVisibleArrival();
   if (!native && S.started && S.phase==='walking') void keepAwake();
 });
 if (location.hash==='#sim'){ S.forcedSim = true; useSim('模擬模式：按住「往目的地走」前進。'); }
 $('sub').textContent = statLine();
 $('foot').textContent ||= `全台 ${PLACES.length.toLocaleString('zh-TW')} 個地點`;
 requestAnimationFrame(frame);
+if (backgroundWalk){
+  addEventListener('lukangNative',receiveWalkEvent);
+  native.postMessage({action:'ready'});
+}
 }
 </script>
 </body>
